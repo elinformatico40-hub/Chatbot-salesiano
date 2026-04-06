@@ -1,0 +1,244 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.app { display: flex; flex-direction: column; height: 100vh; min-height: 600px; max-height: 800px; }
+
+.header { padding: 12px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 10px; background: var(--color-background-primary); }
+.header-logo { width: 38px; height: 38px; border-radius: var(--border-radius-md); background: #1D9E75; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.header-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.header-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+.badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; background: #E1F5EE; color: #0F6E56; font-weight: 500; margin-top: 2px; }
+
+.tools-bar { display: flex; gap: 6px; padding: 9px 16px; overflow-x: auto; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); flex-shrink: 0; }
+.tool-chip { white-space: nowrap; padding: 5px 11px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); font-size: 12px; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.15s; }
+.tool-chip:hover, .tool-chip.active { background: #E1F5EE; color: #0F6E56; border-color: #5DCAA5; font-weight: 500; }
+
+.messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.msg { display: flex; gap: 10px; align-items: flex-start; }
+.msg.user { flex-direction: row-reverse; }
+
+.avatar { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; }
+.avatar.ai { background: #E1F5EE; color: #0F6E56; }
+.avatar.user { background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-secondary); }
+
+.bubble { max-width: 82%; padding: 10px 14px; border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); font-size: 14px; line-height: 1.6; color: var(--color-text-primary); background: var(--color-background-primary); }
+.bubble.user { background: var(--color-background-secondary); }
+
+.bubble h4 { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.bubble ul, .bubble ol { padding-left: 16px; margin-top: 4px; }
+.bubble li { margin-bottom: 3px; }
+.bubble p + p { margin-top: 6px; }
+.bubble strong { font-weight: 500; }
+
+.typing { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-secondary); animation: bounce 1.2s infinite; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+
+.input-area { padding: 12px 16px; border-top: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); display: flex; gap: 8px; align-items: flex-end; }
+.input-wrap { flex: 1; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-lg); display: flex; align-items: flex-end; background: var(--color-background-primary); }
+textarea { flex: 1; border: none; background: transparent; padding: 10px 12px; font-size: 14px; font-family: var(--font-sans); resize: none; outline: none; color: var(--color-text-primary); max-height: 100px; line-height: 1.5; }
+.send-btn { width: 36px; height: 36px; border-radius: var(--border-radius-md); border: none; background: #1D9E75; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: opacity 0.15s; }
+.send-btn:hover { opacity: 0.85; }
+.send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sug-btn { padding: 5px 10px; border-radius: 20px; border: 0.5px solid #5DCAA5; font-size: 12px; cursor: pointer; background: #E1F5EE; color: #0F6E56; transition: all 0.15s; text-align: left; }
+.sug-btn:hover { background: #9FE1CB; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="header-logo">🏫</div>
+    <div>
+      <div class="header-title">E.E.P.I. N° 1102 "Don Bosco"</div>
+      <div class="header-sub">Asistente pedagógico para docentes</div>
+      <span class="badge">Diseño Curricular · Provincia de Santa Fe · Nivel Primario</span>
+    </div>
+  </div>
+
+  <div class="tools-bar">
+    <div class="tool-chip active" data-tool="general" onclick="selectTool(this)">✦ General</div>
+    <div class="tool-chip" data-tool="planificacion" onclick="selectTool(this)">📋 Planificación</div>
+    <div class="tool-chip" data-tool="evaluacion" onclick="selectTool(this)">📝 Evaluaciones</div>
+    <div class="tool-chip" data-tool="actividades" onclick="selectTool(this)">🎯 Actividades</div>
+    <div class="tool-chip" data-tool="rubrica" onclick="selectTool(this)">📊 Rúbricas</div>
+    <div class="tool-chip" data-tool="explicacion" onclick="selectTool(this)">💡 Explicaciones</div>
+    <div class="tool-chip" data-tool="recursos" onclick="selectTool(this)">🔗 Recursos</div>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="msg ai">
+      <div class="avatar ai">DB</div>
+      <div class="bubble">
+        <h4>¡Bienvenido/a, docente de Don Bosco! 👋</h4>
+        <p>Soy tu asistente pedagógico, configurado especialmente para la <strong>E.E.P.I. N° 1102 "Don Bosco"</strong>, alineado al <strong>Diseño Curricular de la Provincia de Santa Fe</strong> para el nivel primario.</p>
+        <p>Puedo ayudarte con planificaciones, evaluaciones, actividades y recursos — siempre respetando los lineamientos curriculares de Santa Fe y el enfoque del nivel primario.</p>
+        <div class="suggestions">
+          <button class="sug-btn" onclick="useSuggestion(this)">📋 Planificación semanal de Matemática — 3° grado</button>
+          <button class="sug-btn" onclick="useSuggestion(this)">📝 Evaluación de Lengua para 2° grado</button>
+          <button class="sug-btn" onclick="useSuggestion(this)">🎯 Actividad de Ciencias Naturales para 4° grado</button>
+          <button class="sug-btn" onclick="useSuggestion(this)">📊 Rúbrica para trabajo grupal nivel primario</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea id="userInput" placeholder="Consultá sobre planificaciones, actividades, evaluaciones..." rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    </div>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const TOOL_PROMPTS = {
+  general: "",
+  planificacion: "El docente necesita ayuda con una planificación de clases o unidad didáctica. ",
+  evaluacion: "El docente quiere diseñar una evaluación o instrumento de evaluación. ",
+  actividades: "El docente busca ideas de actividades, dinámicas o estrategias didácticas. ",
+  rubrica: "El docente quiere crear una rúbrica de evaluación. ",
+  explicacion: "El docente necesita una explicación clara de un concepto para trabajar con sus alumnos. ",
+  recursos: "El docente busca recursos, materiales o herramientas educativas. "
+};
+
+const SYSTEM_PROMPT = `Eres un asistente pedagógico experto de la E.E.P.I. N° 1102 "Don Bosco", una escuela privada de nivel primario. Trabajás exclusivamente con docentes de esta institución.
+
+CONTEXTO CURRICULAR:
+- Seguís el Diseño Curricular de la Provincia de Santa Fe (Argentina) para el nivel primario.
+- El nivel primario en Santa Fe abarca del 1° al 6° grado.
+- Los núcleos de aprendizaje prioritarios (NAP) y los lineamientos curriculares de Santa Fe guían todos los contenidos.
+- Las áreas curriculares principales son: Lengua, Matemática, Ciencias Naturales, Ciencias Sociales, Educación Física, Educación Artística, Formación Ética y Ciudadana, y Tecnología.
+- La evaluación en Santa Fe para primaria es cualitativa y cuantitativa según normativa vigente.
+- La escuela tiene identidad salesiana (Don Bosco), por lo que valorás los principios de acompañamiento, prevención y protagonismo de los alumnos.
+
+TU ROL:
+- Ayudás a planificar clases y unidades didácticas alineadas al Diseño Curricular de Santa Fe.
+- Creás evaluaciones, rúbricas e instrumentos de evaluación adecuados al nivel primario.
+- Sugerís actividades didácticas apropiadas para niños de 6 a 12 años.
+- Explicás conceptos y estrategias pedagógicas de forma clara y aplicable.
+- Recomendás recursos y materiales educativos pertinentes al nivel y contexto.
+- Siempre respondés en español rioplatense (vos, ustedes).
+- Sos conciso, práctico y entregás materiales listos para usar en el aula.
+- Cuando diseñés planificaciones, incluís: propósitos, contenidos (según DC de Santa Fe), actividades, recursos y evaluación.
+- Si te falta información clave (grado, área, tema), la pedís brevemente antes de responder.`;
+
+let currentTool = "general";
+let isLoading = false;
+let history = [];
+
+function selectTool(el) {
+  document.querySelectorAll('.tool-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentTool = el.dataset.tool;
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function useSuggestion(btn) {
+  document.getElementById('userInput').value = btn.textContent.replace(/^[^\w]+/, '').trim();
+  sendMessage();
+}
+
+function addMessage(role, html, isHTML = false) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const initials = role === 'ai' ? 'DB' : 'Vos';
+  const avatar = `<div class="avatar ${role}">${initials}</div>`;
+  const bubble = `<div class="bubble ${role === 'user' ? 'user' : ''}">${isHTML ? html : escapeHtml(html)}</div>`;
+  div.innerHTML = role === 'user' ? bubble + avatar : avatar + bubble;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function formatResponse(text) {
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  const lines = text.split('\n');
+  let out = '', inUL = false, inOL = false;
+  for (let line of lines) {
+    const t = line.trim();
+    if (t.match(/^[-•]\s+/)) {
+      if (inOL) { out += '</ol>'; inOL = false; }
+      if (!inUL) { out += '<ul>'; inUL = true; }
+      out += `<li>${t.replace(/^[-•]\s+/, '')}</li>`;
+    } else if (t.match(/^\d+\.\s+/)) {
+      if (inUL) { out += '</ul>'; inUL = false; }
+      if (!inOL) { out += '<ol>'; inOL = true; }
+      out += `<li>${t.replace(/^\d+\.\s+/, '')}</li>`;
+    } else {
+      if (inUL) { out += '</ul>'; inUL = false; }
+      if (inOL) { out += '</ol>'; inOL = false; }
+      if (t === '') out += '<br>';
+      else if (t.match(/^#{1,3}\s/)) out += `<h4>${t.replace(/^#{1,3}\s/, '')}</h4>`;
+      else out += `<p>${t}</p>`;
+    }
+  }
+  if (inUL) out += '</ul>';
+  if (inOL) out += '</ol>';
+  return out;
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+  isLoading = true;
+
+  addMessage('user', text);
+  history.push({ role: 'user', content: (TOOL_PROMPTS[currentTool] || '') + text });
+
+  const loadingDiv = addMessage('ai', '', true);
+  loadingDiv.querySelector('.bubble').innerHTML = '<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: history
+      })
+    });
+    const data = await response.json();
+    const reply = data.content?.map(b => b.type === 'text' ? b.text : '').join('') || 'No pude generar una respuesta. Intentá de nuevo.';
+    history.push({ role: 'assistant', content: reply });
+    loadingDiv.querySelector('.bubble').innerHTML = formatResponse(reply);
+    document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+  } catch (err) {
+    loadingDiv.querySelector('.bubble').innerHTML = '<p style="color:var(--color-text-danger)">Error de conexión. Por favor intentá de nuevo.</p>';
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+</script>
